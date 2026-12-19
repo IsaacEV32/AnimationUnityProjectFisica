@@ -101,7 +101,7 @@ public class PlayerController : MonoBehaviour
         }
         else if (onJump.canceled)
         {
-            if (currentPlayerState == PlayerStates.LedgeGrab)
+            if (currentPlayerState == PlayerStates.LedgeGrab || currentPlayerState != PlayerStates.PreJump)
             {
                 return;
             }
