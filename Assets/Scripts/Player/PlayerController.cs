@@ -5,18 +5,17 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 public enum PlayerStates
 {
-    Idle, Walking, Running, PreJump, Jump
+    Idle, Walking, Running, PreJump, Jump, LedgeGrab
 }
 [RequireComponent(typeof(PlayerInput))]
 public class PlayerController : MonoBehaviour
 {
-    PlayerStates currentPlayerState;
+    public PlayerStates currentPlayerState;
     PlayerStates lastPlayerState = PlayerStates.Idle;
     [SerializeField] float maxSpeedWalking = 4;
     [SerializeField] float maxSpeedRunning = 8;
     [SerializeField] float maxJumpingForce = 50;
     [SerializeField] float initialJumpForce = 20;
-    [SerializeField] LayerMask groundMask;
     Vector3 moveDirection;
     Vector3 jumpDirection = Vector3.zero;
     float maxSpeed;
@@ -25,29 +24,40 @@ public class PlayerController : MonoBehaviour
 
     CharacterController characterController;
     Animator playerAnimator;
+    Camera mainCamera;
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
         playerAnimator = GetComponentInChildren<Animator>();
         currentPlayerState = PlayerStates.Idle;
+        mainCamera = Camera.main;
     }
     public void OnMove(InputAction.CallbackContext onMove)
     {
         if (onMove.performed)
         {
-            if (currentPlayerState == PlayerStates.Idle || currentPlayerState == PlayerStates.Running)
+            if (currentPlayerState == PlayerStates.Idle)
             {
                 currentPlayerState = PlayerStates.Walking;
             }
             moveDirection = onMove.ReadValue<Vector2>();
-            moveDirection = new Vector3(moveDirection.x, 0, moveDirection.y).normalized;
+            if (currentPlayerState == PlayerStates.LedgeGrab)
+            {
+
+                moveDirection = new Vector3(moveDirection.x, 0, 0).normalized;
+            }
+            else
+            {
+                moveDirection = new Vector3(moveDirection.x, 0, moveDirection.y).normalized;
+            }
+
             maxSpeed = maxSpeedWalking;
         }
         else if (onMove.canceled)
         {
+            moveDirection = Vector3.zero;
             if (currentPlayerState == PlayerStates.Walking || currentPlayerState == PlayerStates.Running)
             {
-                moveDirection = Vector3.zero;
                 currentPlayerState = PlayerStates.Idle;
             }
         }
@@ -57,6 +67,7 @@ public class PlayerController : MonoBehaviour
     {
         if (onRunning.performed)
         {
+            if (currentPlayerState == PlayerStates.LedgeGrab) return;
             if (currentPlayerState == PlayerStates.Walking)
             {
                 currentPlayerState = PlayerStates.Running;
@@ -65,6 +76,10 @@ public class PlayerController : MonoBehaviour
         }
         else if (onRunning.canceled)
         {
+            if (currentPlayerState == PlayerStates.LedgeGrab || currentPlayerState == PlayerStates.Jump || currentPlayerState == PlayerStates.PreJump)
+            {
+                return;
+            }
             currentPlayerState = PlayerStates.Walking;
             maxSpeed = maxSpeedWalking;
         }
@@ -73,6 +88,11 @@ public class PlayerController : MonoBehaviour
     {
         if (onJump.performed)
         {
+            if (!characterController.isGrounded || currentPlayerState == PlayerStates.LedgeGrab)
+            {
+                playerAnimator.SetBool("IsGround", false);
+                return;
+            }
             lastPlayerState = currentPlayerState;
             currentJumpingForce = initialJumpForce;
             currentPlayerState = PlayerStates.PreJump;
@@ -81,13 +101,15 @@ public class PlayerController : MonoBehaviour
         }
         else if (onJump.canceled)
         {
+            if (currentPlayerState == PlayerStates.LedgeGrab)
+            {
+                return;
+            }
             currentPlayerState = PlayerStates.Jump;
             playerAnimator.ResetTrigger("Jump");
             playerAnimator.SetBool("IsHoldingJump", false);
             playerAnimator.SetBool("IsGround", false);
-            Debug.Log("Fuerza de salto: " + currentJumpingForce);
             jumpDirection.y = Mathf.Sqrt(currentJumpingForce * -2 * -9.8f);
-            Debug.Log(jumpDirection);
         }
     }
     void JumpLoop()
@@ -95,7 +117,6 @@ public class PlayerController : MonoBehaviour
         if (currentPlayerState == PlayerStates.PreJump && currentJumpingForce <= maxJumpingForce)
         {
             currentJumpingForce += 2 * Time.deltaTime;
-            Debug.Log("Cargando salto: " + currentJumpingForce);
         }
         else if (currentPlayerState == PlayerStates.Jump)
         {
@@ -105,12 +126,18 @@ public class PlayerController : MonoBehaviour
                 playerAnimator.SetBool("IsGround", true);
                 jumpDirection.y = 0;
                 currentJumpingForce = 0;
+                currentSpeed = 0;
+                playerAnimator.SetFloat("Speed", 0);
             }
         }
-
     }
     void MovementLoop()
     {
+        if (currentPlayerState == PlayerStates.Idle && moveDirection.sqrMagnitude > 0.01f)
+        {
+            currentPlayerState = PlayerStates.Walking;
+            maxSpeed = maxSpeedWalking;
+        }
         if (currentPlayerState == PlayerStates.Walking || currentPlayerState == PlayerStates.Running || currentPlayerState == PlayerStates.Jump)
         {
             if (currentSpeed <= maxSpeed)
@@ -133,14 +160,26 @@ public class PlayerController : MonoBehaviour
                 currentSpeed = 0;
             }
         }
-        characterController.Move((moveDirection * currentSpeed + jumpDirection) * Time.deltaTime);
+        if (currentPlayerState == PlayerStates.LedgeGrab)
+        {
+            // Solo movimiento lateral, sin acelerar/frenar con currentSpeed
+            float ledgeSpeed = Mathf.Abs(moveDirection.x) * maxSpeedWalking;
+            characterController.Move(
+                (mainCamera.transform.TransformDirection(moveDirection) * ledgeSpeed + jumpDirection)
+                * Time.deltaTime);
+            playerAnimator.SetFloat("Speed", 0);
+            return;
+        }
+        characterController.Move((mainCamera.transform.TransformDirection(moveDirection) * currentSpeed + jumpDirection) * Time.deltaTime);
         playerAnimator.SetFloat("Speed", currentSpeed);
     }
-    // Update is called once per frame
-    void FixedUpdate()
+    void GravityLoop()
     {
-        MovementLoop();
-        JumpLoop();
+        if (currentPlayerState == PlayerStates.LedgeGrab)
+        {
+            jumpDirection = Vector3.zero;
+            return;
+        }
         jumpDirection.y -= 9.8f * Time.deltaTime;
         if (jumpDirection.y < -10)
         {
@@ -151,15 +190,33 @@ public class PlayerController : MonoBehaviour
             playerAnimator.SetFloat("JumpVelocity", jumpDirection.y);
             playerAnimator.SetBool("IsGround", false);
         }
-        else if(characterController.isGrounded)
+        else if (characterController.isGrounded)
         {
             playerAnimator.SetFloat("JumpVelocity", 0);
             playerAnimator.SetBool("IsGround", true);
         }
-        print(currentPlayerState);
+
+    }
+    // Update is called once per frame
+    void FixedUpdate()
+    {
+        MovementLoop();
+        JumpLoop();
+        GravityLoop();
+        //print(currentPlayerState);
+    }
+    public void ResetSpeed()
+    {
+        currentSpeed = 0;
+        jumpDirection = Vector3.zero;
+        playerAnimator.SetFloat("Speed", 0);
     }
     private void OnDrawGizmos()
     {
         Debug.DrawRay(transform.position, -Vector3.up, Color.red);
+    }
+    public Animator GetAnimator()
+    {
+        return playerAnimator;
     }
 }
