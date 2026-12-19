@@ -184,7 +184,7 @@ public class LedgeGrab : MonoBehaviour
     {
         if (playerController.currentPlayerState != PlayerStates.LedgeGrab) return;
         Vector3 targetPoint = ledgePoint + ledgeNormal * characterController.radius;
-        targetPoint += Vector3.up * 0.3f;
+        targetPoint += Vector3.forward + Vector3.up * 0.3f;
 
         characterController.enabled = false;
         characterController.transform.position = targetPoint;

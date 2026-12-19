@@ -168,6 +168,7 @@ public class PlayerController : MonoBehaviour
                 (mainCamera.transform.TransformDirection(moveDirection) * ledgeSpeed + jumpDirection)
                 * Time.deltaTime);
             playerAnimator.SetFloat("Speed", 0);
+            playerAnimator.SetFloat("LedgeSpeed", moveDirection.x * ledgeSpeed);
             return;
         }
         characterController.Move((mainCamera.transform.TransformDirection(moveDirection) * currentSpeed + jumpDirection) * Time.deltaTime);
