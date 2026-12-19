@@ -18,6 +18,8 @@ public class LedgeGrab : MonoBehaviour
     [SerializeField] float maxSlopeAngle = 20;
     // Distance of the final capsule cast
     [SerializeField] float capsuleCastCheckDistance = 0.75f;
+
+    [SerializeField] Transform rightPivot;
     // Buffer for our nonalloc physics checks
     Collider[] collisionResults = new Collider[20];
 
@@ -25,7 +27,6 @@ public class LedgeGrab : MonoBehaviour
     PlayerCamera playerCamera;
     Vector3 ledgePoint;
     Vector3 ledgeNormal;
-    Vector3 ledgeEdgePoint;
     Vector3 pt, n;
 
     IKArms iKArmsController;
@@ -144,9 +145,10 @@ public class LedgeGrab : MonoBehaviour
     // Example usage
     void DoLedgeCheck()
     {
-
+        if (GetComponent<GrabController>().isGrabbing) return;
         if (TryGetLedgeGrabPoint(out pt, out n))
         {
+            iKArmsController.SetTargetPoint(rightPivot);
             // Assumes the capsule collider's bottom is at the transform's origin
             ledgePoint = pt;
             ledgeNormal = n;
@@ -182,9 +184,11 @@ public class LedgeGrab : MonoBehaviour
     }
     public void ClimbUpAnimation()
     {
-        if (playerController.currentPlayerState != PlayerStates.LedgeGrab) return;
-        Vector3 targetPoint = ledgePoint + ledgeNormal * characterController.radius;
-        targetPoint += Vector3.forward + Vector3.up * 0.3f;
+        if (playerController.currentPlayerState != PlayerStates.LedgeGrab)
+        {
+            return;
+        }
+        Vector3 targetPoint = playerController.gameObject.transform.position + playerController.gameObject.transform.forward + Vector3.forward + Vector3.up * 0.5f;
 
         characterController.enabled = false;
         characterController.transform.position = targetPoint;
@@ -199,6 +203,7 @@ public class LedgeGrab : MonoBehaviour
     {
         if (onGrab.started)
         {
+            
             DoLedgeCheck();
         }
         
@@ -210,24 +215,6 @@ public class LedgeGrab : MonoBehaviour
             DoLedgeClimb();
         }
 
-    }
-
-    void OnDrawGizmos()
-    {
-        // Punto del borde (verde)
-        if (ledgeEdgePoint != Vector3.zero)
-        {
-            Gizmos.color = Color.green;
-            Gizmos.DrawWireSphere(ledgeEdgePoint, 0.05f);
-
-            // Punto del capsule cast (azul) para comparar
-            Gizmos.color = Color.blue;
-            Gizmos.DrawWireSphere(ledgePoint, 0.05f);
-
-            // Línea que une ambos
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawLine(ledgePoint, ledgeEdgePoint);
-        }
     }
     private void Start()
     {

@@ -46,10 +46,6 @@ public class IKArms : MonoBehaviour
                         articulacion.Rotate(axisRotation, angle);
                     }
                 }
-                if (Vector3.Distance(leftArm.data.target.position, jointsLeft[jointsLeft.Count - 1].position) < 0.01f)
-                {
-                    SetLeftArmWeight(false);
-                }
             }
             if (rightArm.weight > 0)
             {
@@ -65,10 +61,6 @@ public class IKArms : MonoBehaviour
 
                         articulacion.Rotate(axisRotation, angle);
                     }
-                }
-                if (Vector3.Distance(rightArm.data.target.position, jointsRight[jointsRight.Count - 1].position) < 0.01f)
-                {
-                    SetRightArmWeight(false);
                 }
             }
             yield return null;
@@ -95,5 +87,9 @@ public class IKArms : MonoBehaviour
         {
             rightArm.weight = 0;
         }
+    }
+    public void SetTargetPoint(Transform targetPoint)
+    {
+        leftArm.data.target = targetPoint;
     }
 }

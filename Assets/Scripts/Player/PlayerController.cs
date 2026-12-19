@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 public enum PlayerStates
 {
-    Idle, Walking, Running, PreJump, Jump, LedgeGrab
+    Idle, Walking, Running, PreJump, Jump, LedgeGrab, GrabObject
 }
 [RequireComponent(typeof(PlayerInput))]
 public class PlayerController : MonoBehaviour
@@ -36,7 +36,7 @@ public class PlayerController : MonoBehaviour
     {
         if (onMove.performed)
         {
-            if (currentPlayerState == PlayerStates.Idle)
+            if (currentPlayerState == PlayerStates.Idle || currentPlayerState == PlayerStates.GrabObject)
             {
                 currentPlayerState = PlayerStates.Walking;
             }
@@ -50,8 +50,8 @@ public class PlayerController : MonoBehaviour
             {
                 moveDirection = new Vector3(moveDirection.x, 0, moveDirection.y).normalized;
             }
-
-            maxSpeed = maxSpeedWalking;
+            if (maxSpeed != maxSpeedRunning)
+                maxSpeed = maxSpeedWalking;
         }
         else if (onMove.canceled)
         {
@@ -67,7 +67,7 @@ public class PlayerController : MonoBehaviour
     {
         if (onRunning.performed)
         {
-            if (currentPlayerState == PlayerStates.LedgeGrab) return;
+            if (currentPlayerState == PlayerStates.LedgeGrab || currentPlayerState == PlayerStates.GrabObject) return;
             if (currentPlayerState == PlayerStates.Walking)
             {
                 currentPlayerState = PlayerStates.Running;
@@ -88,7 +88,7 @@ public class PlayerController : MonoBehaviour
     {
         if (onJump.performed)
         {
-            if (!characterController.isGrounded || currentPlayerState == PlayerStates.LedgeGrab)
+            if (!characterController.isGrounded || currentPlayerState == PlayerStates.LedgeGrab || currentPlayerState == PlayerStates.GrabObject)
             {
                 playerAnimator.SetBool("IsGround", false);
                 return;
