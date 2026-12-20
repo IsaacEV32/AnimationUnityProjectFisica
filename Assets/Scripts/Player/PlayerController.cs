@@ -1,11 +1,8 @@
-using System.Runtime.Serialization.Formatters;
-using UnityEditor.Animations;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 public enum PlayerStates
 {
-    Idle, Walking, Running, PreJump, Jump, LedgeGrab, GrabObject
+    Idle, Walking, Running, PreJump, Jump, LedgeGrab, GrabObject, Ragdoll
 }
 [RequireComponent(typeof(PlayerInput))]
 public class PlayerController : MonoBehaviour
@@ -25,17 +22,25 @@ public class PlayerController : MonoBehaviour
     CharacterController characterController;
     Animator playerAnimator;
     Camera mainCamera;
+    float timeFloating;
+    RagdollController ragdollController;
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
         playerAnimator = GetComponentInChildren<Animator>();
+        ragdollController = GetComponent<RagdollController>();
         currentPlayerState = PlayerStates.Idle;
         mainCamera = Camera.main;
+        jumpDirection = Vector3.zero;
     }
     public void OnMove(InputAction.CallbackContext onMove)
     {
         if (onMove.performed)
         {
+            if (currentPlayerState == PlayerStates.Ragdoll)
+            {
+                return;
+            }
             if (currentPlayerState == PlayerStates.Idle || currentPlayerState == PlayerStates.GrabObject)
             {
                 currentPlayerState = PlayerStates.Walking;
@@ -56,6 +61,10 @@ public class PlayerController : MonoBehaviour
         else if (onMove.canceled)
         {
             moveDirection = Vector3.zero;
+            if (currentPlayerState == PlayerStates.Ragdoll)
+            {
+                return;
+            }
             if (currentPlayerState == PlayerStates.Walking || currentPlayerState == PlayerStates.Running)
             {
                 currentPlayerState = PlayerStates.Idle;
@@ -67,7 +76,8 @@ public class PlayerController : MonoBehaviour
     {
         if (onRunning.performed)
         {
-            if (currentPlayerState == PlayerStates.LedgeGrab || currentPlayerState == PlayerStates.GrabObject) return;
+            if (currentPlayerState == PlayerStates.LedgeGrab || currentPlayerState == PlayerStates.GrabObject
+                || currentPlayerState == PlayerStates.Ragdoll) return;
             if (currentPlayerState == PlayerStates.Walking)
             {
                 currentPlayerState = PlayerStates.Running;
@@ -76,7 +86,8 @@ public class PlayerController : MonoBehaviour
         }
         else if (onRunning.canceled)
         {
-            if (currentPlayerState == PlayerStates.LedgeGrab || currentPlayerState == PlayerStates.Jump || currentPlayerState == PlayerStates.PreJump)
+            if (currentPlayerState == PlayerStates.LedgeGrab || currentPlayerState == PlayerStates.Jump 
+                || currentPlayerState == PlayerStates.PreJump || currentPlayerState == PlayerStates.Ragdoll)
             {
                 return;
             }
@@ -88,7 +99,8 @@ public class PlayerController : MonoBehaviour
     {
         if (onJump.performed)
         {
-            if (!characterController.isGrounded || currentPlayerState == PlayerStates.LedgeGrab || currentPlayerState == PlayerStates.GrabObject)
+            if (!characterController.isGrounded || currentPlayerState == PlayerStates.LedgeGrab 
+                || currentPlayerState == PlayerStates.GrabObject || currentPlayerState == PlayerStates.Ragdoll)
             {
                 playerAnimator.SetBool("IsGround", false);
                 return;
@@ -101,7 +113,8 @@ public class PlayerController : MonoBehaviour
         }
         else if (onJump.canceled)
         {
-            if (currentPlayerState == PlayerStates.LedgeGrab || currentPlayerState != PlayerStates.PreJump)
+            if (currentPlayerState == PlayerStates.LedgeGrab || currentPlayerState != PlayerStates.PreJump
+                || currentPlayerState == PlayerStates.Ragdoll)
             {
                 return;
             }
@@ -133,6 +146,10 @@ public class PlayerController : MonoBehaviour
     }
     void MovementLoop()
     {
+        if (currentPlayerState == PlayerStates.Ragdoll || !characterController.enabled)
+        {
+            return;
+        }
         if (currentPlayerState == PlayerStates.Idle && moveDirection.sqrMagnitude > 0.01f)
         {
             currentPlayerState = PlayerStates.Walking;
@@ -176,27 +193,34 @@ public class PlayerController : MonoBehaviour
     }
     void GravityLoop()
     {
-        if (currentPlayerState == PlayerStates.LedgeGrab)
+        if (timeFloating > 1 && currentPlayerState != PlayerStates.Ragdoll)
+        {
+            timeFloating = 0; 
+            currentPlayerState = PlayerStates.Ragdoll;
+            ragdollController.SetRagdoll(PlayerStates.Ragdoll);
+        }
+        if (currentPlayerState == PlayerStates.LedgeGrab || currentPlayerState == PlayerStates.Ragdoll)
         {
             jumpDirection = Vector3.zero;
             return;
         }
-        jumpDirection.y -= 9.8f * Time.deltaTime;
         if (jumpDirection.y < -10)
         {
             jumpDirection.y = -10;
         }
+        jumpDirection.y -= 9.8f * Time.deltaTime;
         if (jumpDirection.y < 0 && !characterController.isGrounded)
         {
+            timeFloating += Time.deltaTime;
             playerAnimator.SetFloat("JumpVelocity", jumpDirection.y);
             playerAnimator.SetBool("IsGround", false);
         }
         else if (characterController.isGrounded)
         {
+            timeFloating = 0;
             playerAnimator.SetFloat("JumpVelocity", 0);
             playerAnimator.SetBool("IsGround", true);
         }
-
     }
     // Update is called once per frame
     void FixedUpdate()

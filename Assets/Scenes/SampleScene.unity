@@ -870,6 +870,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &1778124516 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1385561627801678892, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
+  m_PrefabInstance: {fileID: 7611775089940752577}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1991873775
 GameObject:
   m_ObjectHideFlags: 0
@@ -1004,6 +1009,46 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 283745853080755083, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
+      propertyPath: m_ActionEvents.Array.size
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 283745853080755083, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
+      propertyPath: m_ActionEvents.Array.data[7].m_ActionId
+      value: 964f9e8c-c426-43be-a38f-6714ec3a8ec0
+      objectReference: {fileID: 0}
+    - target: {fileID: 283745853080755083, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
+      propertyPath: m_ActionEvents.Array.data[7].m_ActionName
+      value: 'Player/GetUp[/Keyboard/r]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 283745853080755083, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
+      propertyPath: m_ActionEvents.Array.data[7].m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 283745853080755083, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
+      propertyPath: m_ActionEvents.Array.data[7].m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 283745853080755083, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
+      propertyPath: m_ActionEvents.Array.data[7].m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 7611775089940752578}
+    - target: {fileID: 283745853080755083, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
+      propertyPath: m_ActionEvents.Array.data[7].m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 283745853080755083, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
+      propertyPath: m_ActionEvents.Array.data[7].m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: GetUp
+      objectReference: {fileID: 0}
+    - target: {fileID: 283745853080755083, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
+      propertyPath: m_ActionEvents.Array.data[7].m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: RagdollController, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 283745853080755083, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
+      propertyPath: m_ActionEvents.Array.data[7].m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 3952668881152437312, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
       propertyPath: m_Name
       value: Player
@@ -1048,15 +1093,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5929060135458399294, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
-      propertyPath: grabHeight
-      value: 1.6
-      objectReference: {fileID: 0}
+    - target: {fileID: 7580075939291474407, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
+      propertyPath: ragdollTarget
+      value: 
+      objectReference: {fileID: 1778124516}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
+--- !u!114 &7611775089940752578 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3336984959125245578, guid: 1ea03252774f9304f80dff947a959eb5, type: 3}
+  m_PrefabInstance: {fileID: 7611775089940752577}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0cef157378ed8842a2d75757da7685e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RagdollController
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
