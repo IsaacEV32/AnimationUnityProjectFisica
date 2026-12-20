@@ -37,8 +37,18 @@ public class RagdollController : MonoBehaviour
     {
         if (onGettingUp.performed)
         {
+            bool facedUp = DetectUP();
             playerController.currentPlayerState = PlayerStates.Idle;
             SetRagdoll(PlayerStates.Idle);
+            var animator = playerController.GetAnimator();
+            if (facedUp)
+            {
+                animator.SetTrigger("GetUp_FaceUp");
+            }
+            else
+            {
+                animator.SetTrigger("GetUp_FaceDown");
+            }
             playerCamera.ResetCamera();
         }
     }
@@ -52,7 +62,7 @@ public class RagdollController : MonoBehaviour
     }
     bool DetectUP()
     {
-        return Vector3.Dot(hipsTransform.forward, Vector3.up) > 0;
+        return Vector3.Dot(hipsTransform.forward, Vector3.up) > 0.3;
 
     }
 }
