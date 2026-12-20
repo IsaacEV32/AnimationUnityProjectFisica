@@ -188,7 +188,7 @@ public class LedgeGrab : MonoBehaviour
         {
             return;
         }
-        Vector3 targetPoint = playerController.gameObject.transform.position + playerController.gameObject.transform.forward + Vector3.forward + Vector3.up * 0.5f;
+        Vector3 targetPoint = playerController.gameObject.transform.position + playerController.gameObject.transform.forward + Vector3.forward + Vector3.up * 1f;
 
         characterController.enabled = false;
         characterController.transform.position = targetPoint;
